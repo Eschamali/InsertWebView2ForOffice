@@ -16,6 +16,7 @@ InteractiveCanvas/
 ├── ReadMe.md
 ├── ExcelInteractiveCanvas.cls       ← 差し込む Class
 ├── Demo_ExcelInteractiveCanvas.bas  ← Demo
+├── Demo_WebView2SheetFlash.bas      ← Demo (キャンバスで Flash を動かす。Ruffle と SWF をセルに置いて、データ連携で渡す)
 └── InteractiveCanvasTemplate.xml    ← 雛形 (キャンバス 1 つだけのブックを、テキストの XML にしたもの)
 ```
 
@@ -119,6 +120,28 @@ Demo (`Demo_ExcelInteractiveCanvas.bas`) は、どれも **アクティブなブ
 - `Demo_InsertCanvasFromFile`: HTML ファイルを選んで差し込みます。拡張子を除いたファイル名が、キャンバスの名前になります。
 - `Demo_InsertCanvasWithBinding`: HTML ファイルを選び、データ連携を付けて差し込みます。つなぐ名前と範囲は、モジュールの冒頭の定数 `BindingName` (既定 `sales`) と `BindingAddress` (既定 `キャンバス用サンプル!A1:F13`) です。ForAI の「時計と変更履歴」のような HTML 向けです。
 
+### Demo (Flash)
+
+`Demo_WebView2SheetFlash.bas` は、キャンバスの中で Flash (SWF) を動かす Demo です。\
+Flash エミュレーター [Ruffle](https://ruffle.rs/) の本体と SWF を表のセルに置き、キャンバスへはデータ連携だけで渡します。\
+もとは Office.js (DashboardClass) を CDP で動かしてキャンバスを作っていましたが、この Class で差し込むように変えました。CDP は使いません。
+
+- 前提: データの枠を用意したブック `FlashPlayerBook.xlsx` (シート `Setting` の名前「SWFのURL」のセルと、シート `Data` の表 `FlashPlayerRuntime`・`SWFData`・`AddData`・`SaveData`) を開いておきます。
+- 必要な Class: ExcelInteractiveCanvas.cls、CharacterCodeConversion.cls、Dictionary.cls。雛形は、Demo を入れたブックと同じフォルダーに置きます (モジュールの冒頭の `TemplateFolderPath` で変えられます)。
+- 手順は、モジュールの冒頭に書いてあるとおりです (`Flash用Ruffle本体をシートに置く` → `Flash用SWFをシートに置く` → 必要なら追加データ → `Flashゲーム起動`)。
+
+CDP で作っていたときとの違い:
+
+| | CDP (Office.js) で作っていたとき | この Class で差し込むとき |
+| --- | --- | --- |
+| 準備 | Excel を CDP のポートを開けて起動し、コード エディターを開く | 雛形を置くだけ |
+| 作り直し | 同じ名前のキャンバスを置き換える | **新しいキャンバスが入る** (`Flash (2)` のように付け直される)。古いものは手で消す |
+| Ruffle を置き直したとき | SWF があれば、続けて作り直す | 表に置くだけ (`Flashゲーム起動` で差し込み直す) |
+| Excel の生存確認 (3 秒返事がないとキャンバスを閉じる) | `StopHealthCheck` で止められた | 止められない (キャンバスの外側のページに手を入れる必要があり、CDP が要るため) |
+| Web 版の生存確認を止める `Flash生存確認を止める_Web版` | あった | 外した |
+
+- 差し込んだキャンバスは、最後のシート (VBA から見えるもの) の後ろに入ります。前に差し込んだキャンバスがあると、その前に入ります。
+
 ***
 
 ## 注意
@@ -177,10 +200,14 @@ Windows 版の Excel for Microsoft 365 (バージョン 16.0、ビルド 20808) 
   - 差し込んだブックに外部リンクが残らないこと
   - 「リンクを更新しますか」の画面が `AskToUpdateLinks = False` で出なくなることは、表示中の Excel で、Class と同じ手順を PowerShell から COM で行って確かめました (Class そのものを表示中の Excel で動かしてはいません)
 
+- Flash の Demo (2026/12/14): 枠を用意したブック (表に仮のデータを 1 行ずつ) で `BuildFlashCanvas` を 2 回動かすと、キャンバス `Flash` と `Flash (2)` が入り、どちらにもデータ連携 5 つ (`save1`・`runtime1`・`swf1`・`add1`・`swfurl`) が表の範囲どおりに付き、HTML にキーの一覧が入ること (保存したブックの中を見て確認)
+- Flash の Demo を、本物の Ruffle と SWF で動かすと、デスクトップ版と Web 版の両方で、データ連携で読み込んだ SWF が描かれること (2026/12/14)
+
 ## まだ確かめていないこと
 
+- Flash の Demo で、セーブデータを表から読み込んだり、表に貼り戻したりしたとき
+
 - Mac 版の Excel で開いたときの見え方
-- VBA で入れたキャンバスを Web 版で開いたとき (CDP で入れた自作の HTML のキャンバスは、Web 版でも描かれ、シートの値も読めました)
 - 差し込んだキャンバスが、Office.js の `workbook.dashboards` に出てくるか (DashboardClass から操作できるか)
 - テーブル名で連携したときの値の形が、Office.js (DashboardClass) で連携したときと同じか
 - シート見出しからの、手作業での削除・名前の変更

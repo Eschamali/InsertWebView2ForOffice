@@ -67,6 +67,7 @@ WebView2Shape は、PowerPoint の対話型スライドと同じ部品 (Copilot 
 | Demo | 差し込むもの |
 | --- | --- |
 | `Demo_InsertSampleCanvas` / `Demo_InsertCanvasFromFile` / `Demo_InsertCanvasWithBinding` | キャンバス (アクティブなブックへ) |
+| `Demo_WebView2SheetFlash` の `Flashゲーム起動` など | Flash (Ruffle + SWF) を動かすキャンバス (データの枠を用意したブックへ) |
 | `Demo_InsertSampleShape` / `Demo_InsertShapeFromFile` / `Demo_InsertShapeAsSheet` | HTML の図形 (アクティブセルの位置、または新しいシート) |
 | `Demo_InsertSampleHtml` / `Demo_InsertHtmlFile` | 対話型スライド (開いている PowerPoint へ。Demo は Excel から動かします) |
 
